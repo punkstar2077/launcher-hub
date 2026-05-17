@@ -1,0 +1,439 @@
+:root {
+    --primary: #FF3377;
+    --secondary: #282b33;
+    --dark: #616161;
+    --dark2: #202020;
+    --danger: #d31d10;
+    --purple: #bd41d3;
+    --blue: #5d71e0;
+    --success: #5fc062;
+    --warning: #f5e769;
+    --orange: #f3aa3d;
+    --light: #F5F5F5;
+    --muted: #ACACAC;
+    --info: #34c2d8;
+  
+    --yellow: #ffcb2e;
+    --green: #39c55a;
+    --teal: #2fdba8;
+    --cyan: #25b6cc;
+    --white: #fff;
+    --gray: #282b33;
+    --gray-dark: #343a40;
+    --pink: #f04695;
+    --red: #f34d5d;
+  }
+
+#colo .col {
+    display: flex;
+    flex-direction: column;
+}
+
+#colo .col-1, #colo .col-2, #colo .col-3, #colo .col-4, #colo .col-5, #colo .col-6, 
+#colo .col-7, #colo .col-8, #colo .col-9, #colo .col-10, #colo .col-11, #colo .col-12 {
+    display: flex;
+    flex-direction: column;
+}
+
+#colo .row {
+    display: flex;
+    flex-direction: row;
+    padding-left: min(1vh, 10.8px);
+    padding-right: min(1vh, 10.8px);
+}
+
+#colo .px-\[min\(1vh\2c 10\.8px\)\] {
+    padding-left: min(1vh, 10.8px);
+    padding-right: min(1vh, 10.8px);
+}
+
+#colo .my-auto {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+#colo .text-center {
+    text-align: center;
+}
+
+#colo .text-left {
+    text-align: left;
+}
+
+#colo .text-right {
+    text-align: right;
+}
+
+#colo .f-center-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+#colo .f-center-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#colo .position-relative {
+    position: relative;
+}
+
+#colo .position-absolute {
+    position: absolute;
+}
+
+#colo .keyboard-key {
+    font-family: Inter;
+    font-weight: bolder;
+    background: #e3e3e3;
+    padding: min(0.2vh, 2.16px) min(0.7vh, 7.56px);
+    border-radius: min(0.3vh, 3.24px);
+    color: var(--dark);
+    border: none;
+    display: inline-block;
+}
+
+#colo .badge {
+    display: inline-block;
+    padding: 0.25em 0.4em;
+    font-size: 75%;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+}
+
+#colo .badge-success {
+    background-color: var(--success);
+    color: #FFFFFF;
+}
+
+#colo .badge-primary {
+    background-color: var(--primary);
+    color: #FFFFFF;
+}
+
+#colo .badge-secondary {
+    background-color: var(--secondary);
+    color: #FFFFFF;
+}
+
+#colo .badge-danger {
+    background-color: var(--danger);
+    color: #FFFFFF;
+}
+
+#colo .badge-warning {
+    background-color: var(--warning);
+    color: #000000;
+}
+
+#colo .badge-info {
+    background-color: var(--info);
+    color: #FFFFFF;
+}
+
+#colo .badge-light {
+    background-color: var(--light);
+    color: #000000;
+}
+
+#colo .badge-dark {
+    background-color: var(--dark);
+    color: #FFFFFF;
+}
+
+#colo .badge-tag {
+    position: relative;
+    padding: min(0.3vh, 3.24px) min(1.0vh, 10.8px);
+    border-radius: min(0.55vh, 5.94px);
+    font-size: min(1.2vh, 12.96px);
+    text-shadow: none;
+    display: inline-flex;
+    align-items: center;
+}
+
+#colo .badge-tag i {
+    margin: 0;
+    margin-right: min(0.5vh, 5.4px);
+    line-height: normal;
+}
+
+#colo .badge-tag span {
+    font-weight: 600;
+}
+
+#colo .badge-circle {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-radius: 50%;
+    width: min(1.48vh, 15.98px);
+    height: min(1.48vh, 15.98px);
+    margin-bottom: min(-0.3vh, -3.24px);
+}
+
+#colo .fa {
+    display: inline-block;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+}
+
+#colo .fa-solid, #colo .fa-light, #colo .fa-regular, #colo .fa-duotone, 
+#colo .fa-sharp, #colo .fa-thin, #colo .fa-brands {
+    font-family: "Font Awesome 6 Pro";
+}
+
+#colo .custom-icon {
+    display: inline-block;
+    width: 1.216em;
+    height: 1.216em;
+    color: currentColor;
+    vertical-align: middle;
+}
+
+#colo .icon-mask {
+    background: currentColor var(--icon-url) center / contain no-repeat;
+    mask-image: var(--icon-url);
+    mask-size: contain;
+    -webkit-mask-image: var(--icon-url);
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    background-blend-mode: lighten;
+    width: 90%;
+    height: 90%;
+}
+
+#colo .custom-icon-big {
+    border-right: min(0.4vh, 4.32px) solid;
+    font-size: 150%;
+    padding: 0 min(1.0vh, 10.8px);
+}
+
+#colo .label-prop {
+    border-radius: min(0.55vh, 5.94px);
+    border: min(0.09vh, 0.97px) solid rgba(0, 0, 0, 0.20);
+    padding: min(0.5vh, 5.4px) min(1.0vh, 10.8px);
+    display: inline-flex;
+    flex-direction: row;
+    margin: min(0.5vh, 5.4px) 0;
+    align-items: center;
+}
+
+#colo .label-key-cont {
+    align-items: start;
+    animation: anim-label .5s ease-in-out both;
+}
+
+#colo .label-key {
+    border-radius: min(0.55vh, 5.94px);
+    border: min(0.09vh, 0.97px) solid rgba(0, 0, 0, 0.20);
+    padding: min(0.5vh, 5.4px) min(1.0vh, 10.8px);
+    display: inline-flex;
+    flex-direction: row;
+    margin: min(0.5vh, 5.4px) 0;
+    background: linear-gradient(90deg, #00000080 0%, #00000080 100%);
+    position: relative;
+    align-items: center;
+}
+
+#colo .label-key::after {
+    content: '';
+    position: absolute;
+    height: 50%;
+    width: min(0.4vh, 4.32px);
+    left: min(-0.2vh, -2.16px);
+    top: 25%;
+    background: currentColor;
+}
+
+#colo .label-key-button {
+    min-height: min(4.5vh, 48.6px);
+    min-width: min(4.5vh, 48.6px);
+    border-radius: min(0.55vh, 5.94px);
+    border: min(0.1vh, 1.08px) solid;
+    box-shadow: 0px 0px 5px 0px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: min(1.5vh, 16.2px);
+    padding: 0 min(0.5vh, 5.4px);
+}
+
+#colo .label-key-description {
+    position: relative;
+    white-space: nowrap;
+    top: -90%;
+    overflow: hidden;
+}
+
+#colo .label-key-description-show {
+    position: absolute;
+    top: 100%;
+    animation: anim-description .2s .5s linear both;
+}
+
+#colo .label-key-alone {
+    margin: min(1.0vh, 10.8px) min(2.0vh, 21.6px);
+}
+
+#colo .big-label-25 {
+    width: 25%; 
+    align-items: end; 
+    padding-right: min(1.0vh, 10.8px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#colo .big-label-75 {
+    width: 75%; 
+    text-align: left;
+    white-space: nowrap;
+}
+
+#colo .text-glow {
+    -webkit-text-stroke-width: 1px;
+    -webkit-text-stroke-color: rgba(0, 0, 0, 0.50);
+    font-weight: bold;
+}
+
+#colo .progress {
+    display: flex;
+    height: min(1.75vh, 18.9px);
+    overflow: hidden;
+    background-color: #e9ecef;
+    border-radius: 0.25rem;
+}
+
+#colo .progress-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    transition: width 0.6s ease;
+}
+
+#colo .progress-bar-striped {
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-size: 1rem 1rem;
+}
+
+#colo .progress-bar-animated {
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+#colo .progress-bar-full {
+    background-color: var(--success);
+}
+
+#colo .h-full {
+    height: 100%;
+}
+
+#colo .py-3 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+#colo .mx-auto {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#colo .d-flex {
+    display: flex;
+}
+
+#colo .justify-content-center {
+    justify-content: center;
+}
+
+#colo .items-center {
+    align-items: center;
+}
+
+#colo .top-0 {
+    top: 0;
+}
+
+#colo .w-full {
+    width: 100%;
+}
+
+#colo .h-full {
+    height: 100%;
+}
+
+#colo .opacity-0 {
+    opacity: 0;
+}
+
+#colo .white-space-normal {
+    white-space: normal;
+}
+
+#colo .display-inline-block {
+    display: inline-block;
+}
+
+#colo .display-block {
+    display: block;
+}
+
+#colo .text-\[min\(0\.9vh\2c 9\.72px\)\] {
+    font-size: min(0.9vh, 9.72px);
+}
+
+#colo .text-\[min\(1\.2vh\2c 12\.96px\)\] {
+    font-size: min(1.2vh, 12.96px);
+}
+
+#colo .del {
+    text-decoration: line-through;
+}
+
+#colo .text-\[min\(1\.48vh\2c 16px\)\] {
+    font-size: min(1.48vh, 16px);
+}
+
+@keyframes anim-label {
+    0% {
+        opacity: 0;
+        margin-left: min(-2.0vh, -21.6px);
+    }
+    100% {
+        opacity: 1;
+        margin-left: 0;
+    }
+}
+
+@keyframes anim-description {
+    0% {
+        top: 100%;
+    }
+    100% {
+        top: 0;
+    }
+}
+
+@keyframes progress-bar-stripes {
+    0% {
+        background-position: 1rem 0;
+    }
+    100% {
+        background-position: 0 0;
+    }
+}

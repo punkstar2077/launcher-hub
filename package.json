@@ -1,0 +1,20 @@
+{
+  "name": "launcher-gtahub",
+  "productName": "GTAHub Launcher",
+  "version": "3.0.7",
+  "description": "Launcher para jugar a GTAHub.",
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gamers-Hub-LLC/releases"
+  },
+  "author": "GAMERSHUB LLC",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.11.0",
+    "electron-log": "^4.4.1",
+    "electron-updater": "^4.6.1",
+    "jwt-decode": "^4.0.0",
+    "winreg": "^1.2.5"
+  }
+}

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
+  <link href="css/bootstrap.min.css" rel="stylesheet" />
+  <link href="css/main.css" rel="stylesheet" />
+  <link href="css/colorize.css" rel="stylesheet" />
+  <link href="css/font-awesome.css" rel="stylesheet" />
+  <title>Launcher GTAHUB</title>
+  <script src="js/lottie.min.js"></script>
+</head>
+
+<body>
+  <div id="app" class="h-100" v-cloak>
+
+    <!-- Error -->
+    <div class="error" v-if="error">
+      <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x=".044" y=".939" width="32" height="32" rx="16" fill="#FF5434" fill-opacity=".18"/><mask id="a" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="4" y="4" width="25" height="25"><path fill="#D9D9D9" d="M4.044 4.939h24v24h-24z"/></mask><g mask="url(#a)"><path d="m12.444 21.94 3.6-3.6 3.6 3.6 1.4-1.4-3.6-3.6 3.6-3.6-1.4-1.4-3.6 3.6-3.6-3.6-1.4 1.4 3.6 3.6-3.6 3.6zm3.6 5a9.7 9.7 0 0 1-3.9-.789 10.1 10.1 0 0 1-3.175-2.136q-1.35-1.35-2.137-3.175a9.7 9.7 0 0 1-.788-3.9q0-2.076.788-3.9a10.1 10.1 0 0 1 2.137-3.176q1.35-1.35 3.175-2.138a9.7 9.7 0 0 1 3.9-.787q2.075 0 3.9.787a10.1 10.1 0 0 1 3.175 2.138q1.35 1.35 2.137 3.175a9.7 9.7 0 0 1 .788 3.9 9.7 9.7 0 0 1-.788 3.9 10.1 10.1 0 0 1-2.137 3.176q-1.35 1.35-3.175 2.136a9.7 9.7 0 0 1-3.9.788" fill="#FF5434"/></g></svg>
+      <div class="error-text">
+        <h2>{{$t("error")}}</h2>
+        <p>{{errorInfo}}</p>
+      </div>
+      <div class="error-line"></div>
+    </div>
+
+    <!-- No game detected  -->
+    <transition name="fade">
+      <div class="no-game" v-if="noGame">
+        <div class="titlebar">
+          <div class="h-100 no-game-nav">
+            <!-- Logo -->
+            <div class="col-3">
+              <div @click="openLink('https://gtahub.gg')">
+                  <img src="https://cdn.gtahub.gg/launcher/logoComplete.webp" class="no-game-icon">
+              </div>
+            </div>
+          </div>
+          <!-- Close button -->
+          <div class="position-absolute titlebar-button-container" style="top: 15px; right: 30px;"
+            @click="onClickCloseNoGame()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m1.146 1.43 11 11m-.042-11-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        
+        <div class="row content-container position-relative" style="height: 100%;">
+          <div class="row content-container position-relative h-100" style="width: 100%;">
+            <div class="col-6 h-100">
+              <img src="https://cdn.gtahub.gg/launcher/no-game.webp" class="no-game-character">
+            </div>
+            <div class="col-6 h-100 d-flex flex-column align-items-center justify-content-center">
+              <p class="no-game-text-info">{{ $t("noGameTextInfo") }}</p>
+              <p class="no-game-text1">{{ $t("noGameTextQuestion") }}</p>
+              <p class="no-game-text2">{{ $t("noGameTextGet") }}</p>
+              <div class="botones">
+                <div class="boton-descarga" @click="openLink('https://www.rockstargames.com/gta-v')">
+                  <img src="https://cdn.gtahub.gg/launcher/rockstar_logo.webp">
+                </div>
+                <div class="boton-descarga" @click="openLink('https://store.epicgames.com/en-US/p/grand-theft-auto-v')">
+                  <img src="https://cdn.gtahub.gg/launcher/epic_logo.webp">
+                </div>
+                <div class="boton-descarga" @click="openLink('https://store.steampowered.com/agecheck/app/271590/')">
+                  <img src="https://cdn.gtahub.gg/launcher/steam_logo.webp">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Screen principal -->
+    <transition name="fade">
+      <div v-if="updating" key=1 class="updater f-center-col">
+        <!-- Close button -->
+        <div class="position-absolute titlebar-button-container" style="top: 15px; right: 30px;"
+          @click="onClickClose()">
+          <i class="fa fa-times"></i>
+        </div>
+
+        <!-- Minimize button -->
+        <div class="position-absolute titlebar-button-container" style="top: 15px; right: 65px;"
+          @click="onClickMinimize()">
+          <i class="fa fa-window-minimize"></i>
+        </div>
+
+        <img src="https://cdn.gtahub.gg/launcher/vector.webp" class="updater-back">
+        <img src="https://cdn.gtahub.gg/launcher/logoComplete.webp" class="updater-logo">
+
+        <div class="loader-container f-center-col">
+          <div class="loader-cont">
+            <div class="loader"></div>
+          </div>
+  
+          <div class="loader-text">
+            <p>{{$t("loader")}} ({{updatingProgress}}/100)</p>
+            <h1>{{$t("loaderInfo")}}</h1>
+          </div>
+        </div>
+        
+        <span class="loader-brand">2025 ® GTAHUB Launcher</span>
+
+      </div>
+      <div class="h-100" v-else key=2>
+        <!-- Barra principal -->
+        <div class="contain">
+          <div class="row h-100 position-relative contain">
+            <!-- Menu lateral -->
+            <div class="nav-menu">
+              <img src="https://cdn.gtahub.gg/ui/grid.webp" class="nav-menu-back">
+              <div class="menu-logo">
+                <img src="https://cdn.gtahub.gg/launcher/logoComplete.webp">
+              </div>
+
+              <div class="menu-players-cont">
+                <div class="menu-players">
+                  <p>{{ $t("online") }}</p>
+                  <div class="menu-players-num">
+                    <svg width="23" height="23" viewBox="0 0 23 23" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.864 6.46a4.09 4.09 0 1 1 8.181 0 4.09 4.09 0 0 1-8.181 0m4.09 6.72c-2.203 0-3.705.922-4.682 2.126-.95 1.168-1.375 2.56-1.57 3.518-.259 1.274.782 2.245 1.907 2.245H13.3c1.125 0 2.166-.97 1.906-2.245-.194-.958-.62-2.35-1.569-3.518-.978-1.204-2.48-2.126-4.683-2.126m6.48.877c0-.456.37-.825.825-.825 1.553 0 2.636.822 3.348 1.83.694.984 1.073 2.186 1.284 3.136.35 1.578-.943 2.82-2.38 2.82h-1.083a.825.825 0 1 1 0-1.65h1.083c.565 0 .852-.437.769-.813-.191-.86-.51-1.817-1.021-2.541-.494-.7-1.124-1.132-2-1.132a.825.825 0 0 1-.825-.825M15.09 2.42a.825.825 0 1 0 0 1.65c1.22 0 2.097.963 2.097 2.39s-.878 2.389-2.097 2.389a.825.825 0 1 0 0 1.65c2.332 0 3.747-1.916 3.747-4.04 0-2.122-1.415-4.038-3.747-4.038" fill="#fff"/></svg>
+                    <span>{{totalPlayers}}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="menu-nav menu-nav-perfil">
+                <div class="nav-button" :class="{'nav-button-select': tab===4}" @click="menuSelect(4)" style="color: #fff;">
+                  <svg><use xlink:href="#icon-perfil"></use></svg>
+                  <span style="color: #fff;text-shadow: 0 0 5px #ff3377, 0 0 7px #ff3377, 0 0 9px #FF3377;">{{$t("profileText")}}</span>
+                  <div class="pill-new">{{$t("tag.new")}}</div>
+                  <img src="img/glow.webp" class="glow" v-if="glowActive">
+                </div>
+              </div>
+
+              <div class="menu-nav">
+                <div class="nav-button" v-for="(item, idx) in tabs" :class="{'nav-button-select': idx===tab}" @click="item.isLink ? openLink(getNameTabUrl(item.iframeURLShort)) : menuSelect(idx)">
+                  <svg><use :xlink:href="getIconHref(item.icon)"></use></svg>
+                  <span :class="{'nav-button-select.span': idx===tab}">{{ getNameTab(item.name) }}</span>
+                </div>
+              </div>
+
+              <div class="menu-separator"></div>
+
+              <div class="menu-button">
+                <button class="f-center-row" @click="supportScreen($t('tabs.supportURL'))" :class="{'menu-button-hidden' : playerView}">
+                  <svg><use xlink:href="#icon-support"></use></svg>
+                  <span>{{$t("tabs.support")}}</span>
+                </button>
+              </div>
+
+              <div class="menu-lang"  @mouseleave="options = false">
+                <div class="menu-lang-container" @mouseover="options = true">
+                  <div class="menu-lang-selection" v-if="$i18n.locale == 'es'">
+                    <div class="menu-lang-flag"></div>
+                    <span>• Español</span>
+                  </div>
+                  <div class="menu-lang-selection" v-if="$i18n.locale == 'en'">
+                    <div class="menu-lang-flag menu-lang-flag-en"></div>
+                    <span>• English</span>
+                  </div>
+                </div>
+
+                <ul class="nav-lang-options" v-if="options" @mouseleave="options = false">
+									<li @click="setLang('es', true)" class="nav-lang-option"><div class="menu-lang-flag"></div><span>Español</span></li>
+									<li @click="setLang('en', true)"class="nav-lang-option"><div class="menu-lang-flag menu-lang-flag-en"></div><span>English</span></li>
+								</ul> 
+              </div>
+
+            </div>
+
+            <!-- Contenedor de tabs -->
+            <div class="row servers-cont">
+
+              <!-- Barra de navegación -->
+              <div class="titlebar">
+                <div class="d-flex h-100 flex-row align-items-center nav-social">
+                  <div class="icon-social" @click="openLink($t('links.web'))">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.102.588c.78 0 3.054 2.627 3.279 7.635H5.739C5.963 3.257 8.323.588 9.102.588m0 16.872c-.96 0-3.139-2.67-3.363-7.635h6.684c-.213 4.965-2.36 7.635-3.32 7.635m4.879-9.237h3.578a8.54 8.54 0 0 0-5.681-7.25 14.3 14.3 0 0 1 2.103 7.25M6.283.972a14.3 14.3 0 0 0-2.136 7.25H.56A8.54 8.54 0 0 1 6.283.973M4.147 9.825H.56a8.54 8.54 0 0 0 5.691 7.261 14.35 14.35 0 0 1-2.104-7.261m7.7 7.261a14.35 14.35 0 0 0 2.135-7.261h3.546a8.54 8.54 0 0 1-5.681 7.261" fill="#fff"/></svg>
+                  </div>
+                  <div class="icon-social" @click="openLink($t('links.discord'))">
+                    <svg style="width: 60%; height: 60%;" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18.294 5.53c2.043 3.004 3.053 6.394 2.675 10.295a.06.06 0 0 1-.023.042 15 15 0 0 1-4.526 2.283.06.06 0 0 1-.063-.021 12 12 0 0 1-.924-1.502.06.06 0 0 1 .03-.08 9 9 0 0 0 1.413-.673.058.058 0 0 0 .005-.096 7 7 0 0 1-.281-.22.06.06 0 0 0-.06-.007c-2.926 1.351-6.132 1.351-9.093 0a.06.06 0 0 0-.059.008q-.136.111-.28.22a.058.058 0 0 0 .006.095c.45.259.92.486 1.411.673a.057.057 0 0 1 .032.08 11 11 0 0 1-.925 1.503.06.06 0 0 1-.063.02 15 15 0 0 1-4.519-2.283.06.06 0 0 1-.023-.042C2.712 12.45 3.354 9.032 5.7 5.529a.05.05 0 0 1 .024-.02c1.155-.53 2.391-.92 3.684-1.143a.06.06 0 0 1 .059.028c.16.283.342.646.466.942a13.8 13.8 0 0 1 4.136 0c.124-.29.3-.659.459-.942a.06.06 0 0 1 .06-.028c1.292.223 2.529.613 3.682 1.142q.016.007.024.022m-7.669 6.417c.014-.998-.713-1.824-1.626-1.824-.906 0-1.626.819-1.626 1.824s.734 1.823 1.626 1.823c.906 0 1.626-.819 1.626-1.823m6.013 0c.014-.998-.714-1.824-1.626-1.824-.906 0-1.627.819-1.627 1.824s.735 1.823 1.627 1.823c.912 0 1.626-.819 1.626-1.823" fill="#fff"/></svg>
+                  </div>
+                  <div class="icon-social" @click="openLink($t('links.youtube'))">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m10.927 16.421-3.898-.073c-1.262-.025-2.527.026-3.764-.237-1.883-.393-2.016-2.32-2.156-3.936a28.2 28.2 0 0 1 .245-6.839c.205-1.264 1.011-2.019 2.258-2.1 4.208-.299 8.444-.263 12.643-.124.443.012.89.082 1.327.161 2.159.387 2.211 2.57 2.351 4.408.14 1.857.08 3.724-.186 5.568-.214 1.527-.623 2.808-2.35 2.932-2.165.161-4.28.291-6.451.25 0-.012-.012-.012-.019-.01m-2.291-3.866c1.63-.957 3.23-1.898 4.853-2.849-1.635-.957-3.232-1.898-4.853-2.849z" fill="#fff"/></svg>
+                  </div>
+                  <div class="icon-social" @click="openLink($t('links.instagram'))">
+                    <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.926 13.09a3.083 3.083 0 1 0 0-6.166 3.083 3.083 0 0 0 0 6.167" fill="#fff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2.782 3.32c-.856 1.295-.856 3.093-.856 6.688s0 5.393.856 6.687a5.2 5.2 0 0 0 1.456 1.456c1.295.857 3.093.857 6.688.857s5.393 0 6.687-.857a5.2 5.2 0 0 0 1.456-1.456c.857-1.295.857-3.092.857-6.687s0-5.393-.857-6.688a5.2 5.2 0 0 0-1.456-1.455c-1.294-.857-3.092-.857-6.687-.857s-5.393 0-6.688.857A5.2 5.2 0 0 0 2.782 3.32m14.082 1.794a1.095 1.095 0 1 1-2.19 0 1.095 1.095 0 0 1 2.19 0m-1.28 4.894a4.66 4.66 0 1 1-9.318 0 4.66 4.66 0 0 1 9.319 0" fill="#fff"/></svg>
+                  </div>
+                </div>
+                <!-- Close button -->
+                <div class="position-absolute titlebar-button-container" style="top: 15px; right: 30px;"
+                  @click="onClickClose()">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m1.146 1.43 11 11m-.042-11-11 11" stroke="#767676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <!-- Minimize button -->
+                <div class="position-absolute titlebar-button-container" style="top: 15px; right: 65px;"
+                  @click="onClickMinimize()">
+                  <svg width="17" height="2" viewBox="0 0 17 2" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1.004h15" stroke="#767676" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </div>
+
+              <!-- Perfil -->
+              <div class="row m-0 perfil" v-if="tab == 4 && playerView">
+                
+                <div class="col-12 perfil-data">
+                  <div class="perfil-container">
+                    <div class="perfil-container-background"></div>
+                    <div class="perfil-name">
+                      <p>{{$t('profile.character')}}</p>
+                      <span class="perfil-name-character"><span class="player-name">{{playerData.name}}</span> <span class="perfil-name-visual">{{playerData.visualId}}</span></span>
+                      <p>{{$t('profile.organization')}}</p>
+                      <span class="perfil-name-faction">
+                        <span v-if="playerData.factionName != ''">{{playerData.factionName}}</span>
+                        <span v-else>{{$t('profile.noOrganization')}}</span>
+                      </span>
+                    </div>
+  
+                    <div class="perfil-level-icon">
+                      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.029 2.54a2 2 0 0 1 1.942 0l7 3.888A2 2 0 0 1 21 8.177v7.646a2 2 0 0 1-1.029 1.749l-7 3.888a2 2 0 0 1-1.942 0l-7-3.889A2 2 0 0 1 3 15.824V8.177a2 2 0 0 1 1.029-1.749z" stroke="#7CE3FF" stroke-width=".5"/></svg>
+                      <svg viewBox="0 0 24 24" class="hexa-anim" fill="none" xmlns="http://www.w3.org/2000/svg"><path class="hexa-anim-border" d="M11.029 2.54a2 2 0 0 1 1.942 0l7 3.888A2 2 0 0 1 21 8.177v7.646a2 2 0 0 1-1.029 1.749l-7 3.888a2 2 0 0 1-1.942 0l-7-3.889A2 2 0 0 1 3 15.824V8.177a2 2 0 0 1 1.029-1.749z"/></svg>
+                      <div class="perfil-level-info-cont f-center-col">
+                          <p>{{$t('profile.level')}}</p>
+                          <h2 v-if="playerData?.level">{{ playerData.level}}</h2>
+                      </div>
+                    </div>
+                    <div class="menu-button menu-button-perfil">
+                      <button @click="supportScreen($t('tabs.supportURL'))">
+                        <svg><use xlink:href="#icon-support"></use></svg>
+                        <span>{{$t("tabs.support")}}</span>
+                      </button>
+                      <button class="f-center-row button-logout" @click="onClickLogout()">
+                        <svg><use xlink:href="#icon-logout"></use></svg>
+                        {{$t('profile.logout')}}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="servers row m-0 servers-main server-player">
+                  
+                  <!-- Player stats  -->
+                  <div class="col-6 p-0 player-stats">
+                    <h2 class="title-perfil">
+                      <svg><use xlink:href="#icon-stats"></use></svg>
+                      {{$t('profile.yourStats')}}
+                    </h2>
+                    <div class="player-stats-container" v-if="dataStats && Object.keys(dataStats).length > 0">
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.money')}}</span>
+                        <span>{{cleanColorize(dataStats.money)}}</span>
+                        <svg><use xlink:href="#icon-wallet"></use></svg>
+                      </div>
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.bank')}}</span>
+                        <span>{{cleanColorize(dataStats.bank)}}</span>
+                        <svg><use xlink:href="#icon-bank"></use></svg>
+                      </div>
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.hubs')}}</span>
+                        <span>{{cleanColorize(dataStats.hubs)}}</span>
+                        <svg><use xlink:href="#icon-hubs"></use></svg>
+                      </div>
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.subscription')}}</span>
+                        <span>{{cleanColorize(dataStats.subscription)}}</span>
+                      </div>
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.job')}}</span>
+                        <span>{{cleanColorize(dataStats.job)}}</span>
+                        <svg><use xlink:href="#icon-job"></use></svg>
+                      </div>
+                      <div class="player-stats-item">
+                        <span>{{$t('profile.stats.time')}}</span>
+                        <span>{{formatDateServer(dataStats.time)}}</span>
+                        <svg><use xlink:href="#icon-clock"></use></svg>
+                      </div>
+                    </div>
+                    <div class="info-loader-container" v-if="loadingPerfilStats">
+                      <div class="loader-info"></div>
+                    </div>
+                  </div>
+
+                  <!-- Server of player  -->
+                  <div class="col-6 p-0">
+                    <h2 class="title-perfil">
+                      <svg><use xlink:href="#icon-server"></use></svg>
+                      {{$t('profile.yourServer')}}
+                    </h2>
+                    <div class="server-card-container f-center-col server-card-single" v-if="playerServer">
+                      <div class="server-card f-center-col" :class="{'server-card-main' : tab == 0}" v-if="orderComplete" :style="'background-image: ' + getBackgroundCard(playerServer.background) + '; animation-delay: ' + (0 * 0.3) + 's'">
+                        <div class="server-exp" @mouseover="$set(showExpHover, 0, true)" @mouseleave="$set(showExpHover, 0, false)" v-if="playerServer.experience > 1">
+                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.145 1.015c0-.271-.221-.512-.55-.599s-.693 0-.904.215L.665 7.796a.52.52 0 0 0-.083.664c.137.216.418.352.727.352h3.513v4.426c0 .27.221.511.55.598s.693 0 .904-.214l7.026-7.165a.52.52 0 0 0 .083-.664c-.137-.216-.418-.353-.727-.353H9.145z" fill="currentColor"/></svg>
+                          <span>EXP X{{playerServer.experience}}</span>
+                          <div class="server-exp-info" v-if="showExpHover[0]">
+                            <span v-html="getExpText(playerServer.experience)"></span>
+                          </div>
+                        </div>
+                        <div class="f-center-row">
+                          <div class="menu-lang-flag" v-if="playerServer.lang == 'es'"></div>
+                          <div class="menu-lang-flag menu-lang-flag-en" v-else></div>
+                          <h3>{{playerServer.name}}</h3>
+                        </div>
+                        <p>{{$t("players")}}</p>
+                        <h3 class="server-players">{{playerServer.playerCount}}/{{playerServer.playerMax}}</h3>
+                        <div class="playing-links f-center-row">
+                            <button class="button-normal f-center-row" @click="onClickPlay(playerServer.serverID)" :disabled="loadingGame">
+                              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.123 7.303c1.33.769 1.33 2.69 0 3.458l-11.23 6.483c-1.331.769-2.995-.191-2.995-1.729V2.548C1.898 1.011 3.562.051 4.893.82z" fill="#111E25"/></svg>
+                              <span>{{$t("play")}}</span>
+                            </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+
+                </div>
+
+                <div class="row m-0 phone-container"> 
+                  <div class="col-6 p-0">
+                    <div class="phone phone-anim" :class="{'phone-anim-open' : phoneOpen}" @click="phoneOpen = true">
+                      <img class="" src="img/frame_3.svg">
+                      <div class="phone-container-internal">
+                        <div class="container phone-bar status-bar">
+                          <div class="icons-container">
+                            <svg class="icon" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.098 12.634 13 11.423V7a1 1 0 0 0-2 0v5a1 1 0 0 0 .5.866l2.598 1.5a1 1 0 1 0 1-1.732M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2m0 18a8 8 0 1 1 8-8 8.01 8.01 0 0 1-8 8" fill="white"/></svg>
+                          </div>
+                          <div class="personal-badge">
+                            <div class="status-dot"></div>
+                            <div class="status-text">Personal</div>
+                          </div>
+                          <div class="icons-container">
+                            <div class="icon"><i class="fa fa-sun-cloud"></i></div>
+                            <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="47" height="33" viewBox="0 0 47 33" fill="none"><path d="M23.5013 7.49684C30.3206 7.49714 36.8791 10.1131 41.8214 14.804C42.1935 15.1662 42.7884 15.1616 43.1549 14.7938L46.7125 11.2093C46.898 11.0227 47.0015 10.77 47 10.5071C46.9984 10.2442 46.892 9.99268 46.7042 9.8083C33.7325 -2.60277 13.268 -2.60277 0.296274 9.8083C0.108369 9.99255 0.00175415 10.244 2.14522e-05 10.5069C-0.00171124 10.7698 0.101581 11.0226 0.287042 11.2093L3.8456 14.7938C4.21191 15.1621 4.80723 15.1667 5.17916 14.804C10.122 10.1128 16.6813 7.49682 23.5013 7.49684Z" fill="white" fill-opacity="0.2"/><path d="M23.5993 18.3181C27.346 18.3179 30.9591 19.7082 33.7364 22.219C34.1121 22.5753 34.7038 22.5676 35.07 22.2016L38.6234 18.6171C38.8105 18.4291 38.9144 18.1741 38.9117 17.909C38.909 17.644 38.8 17.3911 38.609 17.2069C30.1516 9.3527 17.0542 9.3527 8.59671 17.2069C8.40567 17.3911 8.29667 17.6441 8.29416 17.9092C8.29165 18.1744 8.39585 18.4294 8.58337 18.6171L12.1358 22.2016C12.502 22.5676 13.0937 22.5753 13.4693 22.219C16.2448 19.7099 19.855 18.3196 23.5993 18.3181Z" fill="white"/><path d="M30.536 26.0227C30.726 25.8364 30.8307 25.5802 30.8252 25.3144C30.8198 25.0486 30.7047 24.7969 30.5072 24.6186C26.5817 21.3038 20.8325 21.3038 16.907 24.6186C16.7093 24.7967 16.5941 25.0484 16.5884 25.3142C16.5828 25.58 16.6873 25.8363 16.8772 26.0227L23.0249 32.2156C23.2051 32.3976 23.4508 32.5 23.7071 32.5C23.9634 32.5 24.2091 32.3976 24.3893 32.2156L30.536 26.0227Z" fill="white"/></svg>
+                            <svg class="icon large" xmlns="http://www.w3.org/2000/svg" width="67" height="33" viewBox="0 0 67 33" fill="none"><g opacity="0.4"><path fill-rule="evenodd" clip-rule="evenodd" d="M51.3481 2.96154H9.78059C5.72934 2.96154 2.44515 6.26774 2.44515 10.3462V22.6538C2.44515 26.7323 5.72934 30.0385 9.7806 30.0385H51.3481C55.3994 30.0385 58.6836 26.7323 58.6836 22.6538V10.3462C58.6836 6.26774 55.3994 2.96154 51.3481 2.96154ZM9.78059 0.5C4.37892 0.5 0 4.90827 0 10.3462V22.6538C0 28.0917 4.37892 32.5 9.7806 32.5H51.3481C56.7498 32.5 61.1287 28.0917 61.1287 22.6538V10.3462C61.1287 4.90827 56.7498 0.5 51.3481 0.5H9.78059Z" fill="white"/><path d="M63.5739 12.8077V23.1962C65.6499 22.3164 67 20.2696 67 18.002C67 15.7343 65.6499 13.6875 63.5739 12.8077Z" fill="white"/></g><path d="M5 10.5C5 7.73858 7.23858 5.5 10 5.5H32C34.7614 5.5 37 7.73858 37 10.5V22.5C37 25.2614 34.7614 27.5 32 27.5H10C7.23858 27.5 5 25.2614 5 22.5V10.5Z" fill="white"/></svg>
+                          </div>
+                        </div>
+  
+                        <div class="phone-messages" v-if="dataPhoneMessages && dataPhoneMessages.length > 0">
+                          <div class="chat-item" v-for="message in dataPhoneMessages">
+                            <div class="chat-header">
+                              <div class="avatar-container">
+                                <div class="avatar-wrapper">
+                                  <div class="avatar">{{message.conversationName[0].toUpperCase()}}</div>
+                                </div>
+                              </div>
+                              <div class="chat-content">
+                                <label class="username">{{decodeUnicodeToEmojis(message.conversationName)}}</label>
+                                <div class="status">
+                                  <span class="status-text">{{decodeUnicodeToEmojis(message.lastMessage)}}</span>
+                                </div>
+                              </div>
+                              <div class="chat-meta">
+                                <div class="timestamp">
+                                  <span>{{extractTimeAMPM(message.lastMessageDate)}}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="separator"></div>
+                          </div>
+                        </div>
+  
+                      </div>
+                      <div class="phone-gradient"></div>
+                    </div>
+                    <div class="info-loader-container" v-if="loadingPerfilPhone">
+                      <div class="loader-info"></div>
+                    </div>
+                    <div class="soon">
+                      <span>{{$t('profile.soon')}}</span>
+                    </div>
+                  </div>
+
+                  <!-- Notificaciones ingame  -->
+                  <div class="col-6 notifications-ingame p-0">
+                    <h2 class="title-perfil">
+                      <svg><use xlink:href="#icon-notifications"></use></svg>
+                      {{$t('profile.yourNotifications')}}
+                    </h2>
+                    <div class="perfil-notifications" v-if="dataNotifications && dataNotifications.length > 0">
+                      <div class="perfil-notification" v-for="notification in dataNotifications">
+                        <div id="colo" v-html="$colorize(notification.text)"></div>
+                      </div>
+                    </div>
+                    <div class="info-loader-container" v-if="loadingPerfilNotifications">
+                      <div class="loader-info"></div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- News full -->
+              <div class="news news-full" class="col-12 news-full" v-if="tab == tabs.length - 1 && !playerView">
+                <!-- Iframe news full  -->
+                <div class="news-frame" class="news-frame-main" @click.prevent="openLinkFrame($t('links.news'))">
+                  <iframe :src="getNameTabUrl(tabs[tab].iframeURL)" v-if="showIframe" :key="iframeKey" width="100%" frameBorder="0" @load="onIframeLoad" :class="{ 'news-frame-none' : isIframeLoaded }" :style="{'pointer-events': tab == 0 ? 'none' : 'all'}"></iframe>
+                  <div v-if="isIframeLoaded" class="news-frame-loading">
+                    <div class="loader-cont">
+                      <div class="loader"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Tabs principales -->
+              <div class="row m-0" v-else-if="!playerView">
+                <!-- Servidores -->
+                <div class="servers" :class="{'col-12 servers-main' : tab == 0, 'col-4': tab !== 0}">
+                  <h2>{{ $t("serverList") }}</h2>
+                  <div class="server-card-container" :class="{'f-center-row server-card-container-main' : tab == 0, 'f-center-col' : tab !== 0}">
+
+                    <div class="server-card f-center-col" :class="{'server-card-main' : tab == 0}" v-if="orderComplete" :style="'background-image: ' + getBackgroundCard(server.background) + '; animation-delay: ' + (index * 0.3) + 's'" v-for="(server, index) in servers">
+                      <div class="server-exp" @mouseover="$set(showExpHover, index, true)" @mouseleave="$set(showExpHover, index, false)" v-if="server.experience > 1">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.145 1.015c0-.271-.221-.512-.55-.599s-.693 0-.904.215L.665 7.796a.52.52 0 0 0-.083.664c.137.216.418.352.727.352h3.513v4.426c0 .27.221.511.55.598s.693 0 .904-.214l7.026-7.165a.52.52 0 0 0 .083-.664c-.137-.216-.418-.353-.727-.353H9.145z" fill="currentColor"/></svg>
+                        <span>EXP X{{server.experience}}</span>
+                        <div class="server-exp-info" v-if="showExpHover[index]">
+                          <span v-html="getExpText(server.experience)"></span>
+                        </div>
+                      </div>
+                      <div class="f-center-row">
+                        <div class="menu-lang-flag" v-if="server.lang == 'es'"></div>
+                        <div class="menu-lang-flag menu-lang-flag-en" v-else></div>
+                        <h3>{{server.name}}</h3>
+                      </div>
+                      <p>{{$t("players")}}</p>
+                      <h3 class="server-players">{{server.playerCount}}/{{server.playerMax}}</h3>
+                      <div class="playing-links f-center-row">
+                          <button class="button-normal f-center-row" @click="onClickPlay(server.serverID)" :disabled="loadingGame">
+                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16.123 7.303c1.33.769 1.33 2.69 0 3.458l-11.23 6.483c-1.331.769-2.995-.191-2.995-1.729V2.548C1.898 1.011 3.562.051 4.893.82z" fill="#111E25"/></svg>
+                            <span>{{$t("play")}}</span>
+                          </button>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <!-- Noticias -->
+                <div class="news" :class="{'col-12 news-main' : tab == 0, 'col-8': tab !== 0}">
+                  <div class="news-title">
+                    <h2>{{getTitleWidget()}}</h2>
+                    <span v-if="tab == 0" @click="openLink($t('links.news'))">{{$t("moreNews")}}
+                      <svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m16.146 16 3.293-3.293a1 1 0 0 0 0-1.414L16.146 8m3 4h-14" stroke="#F37" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="news-frame" :class="{'news-frame-main' : tab == 0}" @click.prevent="openLinkFrame($t('links.news'))">
+                    <iframe :src="getNameTabUrl(tabs[tab].iframeURL)" v-if="showIframe" :key="iframeKey" width="100%" :height="tabs[tab].height" frameBorder="0" @load="onIframeLoad" :class="{ 'news-frame-none' : isIframeLoaded }" :style="{'pointer-events': tab == 0 ? 'none' : 'all'}"></iframe>
+                    <div v-if="isIframeLoaded" class="news-frame-loading">
+                      <div class="loader-cont">
+                        <div class="loader"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="col-12 disclaimer">
+                  <p>{{$t("disclaimer")}}</p>
+                </div>
+              </div>
+
+              <!-- Barra de navegación -->
+              <div class="bottom-bar" @mouseleave="optionsConfig = false">
+                <div class="d-flex h-100 flex-row align-items-center bottom-bar-container">
+                  <div class="icon-social icon-settings" @click="" @mouseover="optionsConfig = true">
+                    <i class="fa-solid fa-gear"></i>
+                  </div>
+                </div>
+                <ul class="nav-lang-options settings-options" v-if="optionsConfig" @mouseleave="optionsConfig = false">
+									<li @click="showConfigSteps()" class="nav-lang-option">
+                    <i class="fa-duotone fa-solid fa-folder-closed" style="margin-right: 0.5rem;"></i>
+                    <span>{{$t("system.versionGTAV")}}</span>
+                  </li>
+								</ul> 
+              </div>
+
+            </div>
+
+            <div class="loading" v-if="checkGame">
+              <svg> <use xlink:href="#loading"></use> </svg>
+            </div>
+            <div class="loading" v-if="sendingLogs">
+              <svg> <use xlink:href="#loading-red"></use> </svg>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Loading game -->
+    <transition name="fade">
+      <div class="game-loading" v-if="loadingGame">
+        <div class="titlebar">
+          <div class="h-100 no-game-nav">
+            <!-- Logo -->
+            <div class="col-12">
+              <div @click="openLink('https://gtahub.gg')">
+                  <img src="https://cdn.gtahub.gg/launcher/logoComplete.webp" class="no-game-icon">
+              </div>
+            </div>
+          </div>
+          <!-- Close button -->
+          <div class="position-absolute titlebar-button-container" style="top: 15px; right: 30px;"
+            @click="onClickCloseLoadingScreen()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="m1.146 1.43 11 11m-.042-11-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        
+        <div class="row content-container position-relative" style="height: 100%;">
+          <div class="row content-container position-relative h-100" style="width: 100%;">
+            <div class="col-12 h-100 d-flex justify-content-center align-items-center">
+              <div class="loader-container f-center-col" v-if="!loadingGameOk">
+                <div class="loader-cont">
+                  <div class="loader" style="width: 3rem;"></div>
+                </div>
+        
+                <div class="loader-text" style="margin-top: 2rem;">
+                  <h1>{{$t("open") +" GTAHUB | "+ loadingScreenServerName}}</h1>
+                </div>
+              </div>
+              <div class="loader-container f-center-col" v-else>
+                <h1>{{$t("openOk") +" GTAHUB | "+ loadingScreenServerName}}</h1>
+                <p>{{$t("openDescription")}}</p>
+                <div class="menu-button">
+                  <button @click="openLink($t('tabs.supportURL'))">
+                    <svg width="20" height="23" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.018.605C4.86.605.643 4.746.643 9.902v3.204a3.87 3.87 0 0 0 3.906 3.906c.469 0 .781-.313.781-.782V9.98c0-.468-.312-.78-.781-.78a4.02 4.02 0 0 0-2.344.78v-.156c0-4.219 3.516-7.656 7.813-7.656s7.812 3.437 7.812 7.734v.078a4 4 0 0 0-2.344-.78c-.468 0-.78.312-.78.78v6.25c0 .47.312.782.78.782.547 0 1.094-.157 1.563-.313-.781 1.64-2.188 2.89-3.906 3.594v-.156c0-.469-.313-.782-.782-.782h-2.343c-.47 0-.782.313-.782.782v1.562c0 .469.313.781.782.781 5.156 0 9.375-4.062 9.375-9.062V9.902c0-5.156-4.22-9.297-9.375-9.297" fill="#fff"/></svg>
+                    <span>{{$t("tabs.support")}}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Login screen -->
+    <transition name="fade" v-if="loginScreenView">
+      <div class="login">
+        <div class="loading" v-if="loginLoad">
+          <svg> <use xlink:href="#loading"></use> </svg>
+        </div>
+        <iframe 
+          sandbox="allow-scripts allow-forms allow-same-origin allow-top-navigation-by-user-activation" 
+          :src="loginUrl" 
+          width="100%" 
+          height="100%"
+          referrerpolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+          allow="none"
+          style="border: none; display: block;"
+          @load="loginFrameLoaded()"
+          v-if="loginFrame"
+        >
+        </iframe>
+        <div id="lottie-container" style="width: 300px; height: 300px;" v-if="!loginFrame"></div>
+        <div class="login-close" @click="loginScreenView = false">
+          <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 3.293a1 1 0 1 1 1.414 1.414L9.414 8l3.293 3.293a1 1 0 0 1-1.414 1.414L8 9.414l-3.293 3.293a1 1 0 0 1-1.414-1.414L6.586 8 3.293 4.707a1 1 0 0 1 1.414-1.414L8 6.586z"/></svg>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Support screen -->
+    <transition name="fade" v-if="supportScreenView">
+      <div class="login">
+        <div class="loading" v-if="supportLoad">
+          <svg> <use xlink:href="#loading"></use> </svg>
+        </div>
+        <iframe 
+          sandbox="allow-scripts allow-forms allow-same-origin allow-top-navigation-by-user-activation" 
+          :src="supportUrl" 
+          width="100%" 
+          height="100%"
+          referrerpolicy="strict-origin-when-cross-origin"
+          loading="lazy"
+          allow="none"
+          style="border: none; display: block;"
+          @load="supportLoad = false"
+          v-if="supportFrame"
+          >
+        </iframe>
+        <div class="login-close" @click="supportScreenViewClose()">
+          <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M11.293 3.293a1 1 0 1 1 1.414 1.414L9.414 8l3.293 3.293a1 1 0 0 1-1.414 1.414L8 9.414l-3.293 3.293a1 1 0 0 1-1.414-1.414L6.586 8 3.293 4.707a1 1 0 0 1 1.414-1.414L8 6.586z"/></svg>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Screen resize -->
+    <transition name="resize" v-if="screenResizeTimer">
+      <div class="screen-resize-view">
+      </div>
+    </transition>
+
+    <!-- Notification big -->
+    <transition name="resize" v-if="bigNotificationView">
+      <div class="big-notification-view">
+        <div class="big-notification-view-content">
+          <div class="position-absolute titlebar-button-container"
+            @click="bigNotificationView = false">
+            <i class="fa fa-times"></i>
+          </div>
+          <div class="big-notification-view-content-img" :style="{ backgroundImage: `url(${notificationFull.url})` }"></div>
+          <div class="big-notification-view-content-date">
+            <span>{{ notificationFull.date }}</span>
+          </div>
+          <div class="big-notification-view-content-title">
+            <span id="colo" v-html="$colorize(notificationFull.title)"></span>
+          </div>
+          <div class="big-notification-view-content-description">
+            <span id="colo" v-html="$colorize(notificationFull.content)"></span>
+          </div>
+          <div class="big-notification-view-content-button">
+            <button @click="bigNotificationView = false">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" xml:space="preserve"><path d="m1004.237 99.152-611.44 611.441-198.305-198.305L0 706.779l198.305 198.306 195.762 195.763L588.56 906.355 1200 294.916z"/></svg>
+              <span>Ok</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Notification System, | used to send configs, options, etc -->
+    <transition name="resize" v-if="systemNotificationView">
+      <div class="big-notification-view">
+        <div class="big-notification-view-content">
+          <div class="position-absolute titlebar-button-container"
+            @click="closeNotificationConfig()">
+            <i class="fa fa-times"></i>
+          </div>
+
+          <div class="big-notification-view-content-img" :style="{ backgroundImage: `url(https://cdn2.steamgriddb.com/hero_thumb/2801065116ed7fc0315f0cbc11eaedae.jpg)` }"></div>
+          <div class="big-notification-view-content-date">
+            <span>19/12/2025</span>
+          </div>
+          <div class="big-notification-view-content-title">
+            <span id="colo" v-html="$colorize($t('system.title'))"></span>
+          </div>
+          <div class="big-notification-view-content-description">
+            <span id="colo" v-html="$colorize($t('system.content'))"></span>
+          </div>
+
+          <div class="big-notification-view-content-button f-center-row system-notification-buttons">
+            <button class="gray" @click="closeNotificationConfig()">
+              <span>{{$t("system.buttonClose")}}</span>
+            </button>
+            <button @click="showConfigSteps()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" xml:space="preserve"><path d="m1004.237 99.152-611.44 611.441-198.305-198.305L0 706.779l198.305 198.306 195.762 195.763L588.56 906.355 1200 294.916z"/></svg>
+              <span>{{$t("system.buttonConfig")}}</span>
+            </button>
+          </div>
+          <label class="event-checkbox f-center-row">
+              <input type="checkbox" class="checkbox-input" v-model="noShowAgain">
+              <span class="checkbox-custom"></span>
+              <span class="checkbox-label">{{$t("system.noShowAgain")}}</span>
+          </label>
+
+        </div>
+      </div>
+    </transition>
+
+    <!-- Notification System, | used to steps -->
+    <transition name="resize" v-if="systemStepsView">
+      <div class="big-notification-view">
+        <div class="big-notification-view-content">
+          <div class="position-absolute titlebar-button-container"
+            @click="systemStepsView = false" v-if="!systemConfirmationLoading">
+            <i class="fa fa-times"></i>
+          </div>
+
+          <div class="system-steps-content f-center-row" v-if="systemConfigVersionView">
+
+            <div class="system-steps-item f-center-col">
+              <div class="system-steps-divisor"></div>
+              <div class="system-steps-number">1</div>
+              <div class="system-steps-title">{{$t("system.step1")}}</div>
+              <img src="https://cdn2.steamgriddb.com/logo/bbe41cc6a544ab519ecc7af51f27e773.png">
+            </div>
+
+            <div class="system-steps-item f-center-col">
+              <div class="system-steps-divisor"></div>
+              <div class="system-steps-number">2</div>
+              <div class="system-steps-title">{{$t("system.step2")}}</div>
+              <i class="fa-duotone fa-solid fa-folder-open system-icon" :class="{'system-icon-success': pathSelected}"></i>
+              <div class="big-notification-view-content-button f-center-row system-notification-buttons">
+                <button @click="openDirectoryDialog()">
+                  <span>{{$t("system.buttonSelect")}}</span>
+                </button>
+              </div>
+
+            </div>
+
+            <div class="system-steps-item f-center-col">
+              <div class="system-steps-number">3</div>
+              <div class="system-steps-title">{{$t("system.step3")}}</div>
+              <i class="fa-duotone fa-solid fa-file-circle-check system-icon" :class="{'system-icon-success': versionSelected}"></i>
+              <div class="big-notification-view-content-button f-center-row system-notification-buttons">
+                <button @click="applyKeyRegister()" :class="{'button-disabled': !pathSelected}">
+                  <span>{{$t("system.buttonApply")}}</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+          <div class="system-steps-content f-center-col" v-if="systemConfirmationView">
+            <div class="loader-container f-center-col">
+              <div class="loader-cont" v-if="systemConfirmationLoading">
+                <div class="loader" style="width: 3rem;"></div>
+              </div>
+              <div class="loader-text" style="padding: 2rem;" v-else>
+                <h1><span id="colo" v-html="$colorize(systemConfirmationMessage)"></span></h1>
+                <div class="big-notification-view-content-button f-center-row">
+                  <button class="gray" @click="systemStepsView = false">
+                    <span>{{$t("system.buttonClose")}}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </transition>
+
+
+    <!-- Iconos svg -->
+    <svg xmlns="http://www.w3.org/2000/svg" hidden xmlns:xlink="http://www.w3.org/1999/xlink">
+      <defs>
+        <symbol id="icon-home" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.88 4.586 7.104.6a.63.63 0 0 0-.685 0L.641 4.586a.6.6 0 0 0-.255.494v5.976a2.19 2.19 0 0 0 2.191 2.192H4.37V9.86a2.19 2.19 0 0 1 2.192-2.19h.398a2.19 2.19 0 0 1 2.191 2.19v3.387h1.793a2.19 2.19 0 0 0 2.192-2.192V5.08a.6.6 0 0 0-.255-.494" fill="currentColor"/></symbol>
+
+        <symbol id="icon-events" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11.22.623a.633.633 0 1 0-.897.894c1.317 1.32 1.92 2.68 1.922 3.982.001 1.303-.6 2.663-1.921 3.985a.633.633 0 1 0 .895.896c1.493-1.494 2.294-3.16 2.292-4.882s-.806-3.385-2.292-4.875M3.197.622a.633.633 0 0 1 .001.895c-1.316 1.32-1.92 2.68-1.921 3.982s.599 2.663 1.92 3.985a.633.633 0 1 1-.894.896C.81 8.886.009 7.22.01 5.498S.817 2.113 2.302.623a.633.633 0 0 1 .895 0" fill="currentColor"/><path d="M4.866 3.225a.633.633 0 1 0-.855-.934c-1.862 1.703-2.03 4.74.024 6.44a.633.633 0 1 0 .807-.975c-1.388-1.148-1.345-3.28.024-4.53m1.893 1.431a.844.844 0 1 0 0 1.688.844.844 0 0 0 0-1.688m1.868-2.326a.633.633 0 0 1 .894-.04c1.863 1.703 2.03 4.74-.023 6.44a.633.633 0 1 1-.807-.975c1.388-1.148 1.344-3.28-.024-4.53a.633.633 0 0 1-.04-.895M6.759 7.822c.125 0 .236.082.273.202l1.476 4.798a.375.375 0 0 1-.358.486H5.368a.375.375 0 0 1-.359-.486l1.477-4.798a.29.29 0 0 1 .273-.202" fill="currentColor"/></symbol>
+
+        <symbol id="icon-faq" viewBox="0 0 22 21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.247 6.655 11.594 2.16a.87.87 0 0 0-.833 0L3.085 6.655a.822.822 0 0 0 0 1.414l7.676 4.485a.78.78 0 0 0 .833 0l7.675-4.485a.811.811 0 0 0 0-1.414z" fill="currentColor"/><path d="m16.11 10.82-4.516 2.632a.84.84 0 0 1-.834 0l-5.409-3.176a.5.5 0 0 0-.753.431v4.225a.8.8 0 0 0 .132.44c.066.098 1.666 2.576 6.447 2.576 4.78 0 6.392-2.478 6.458-2.577a.9.9 0 0 0 .12-.439v-4.215a.5.5 0 0 0-.757-.429z" fill="currentColor"/></symbol>
+
+        <symbol id="icon-news" viewBox="0 0 14 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.718.5v4.592c-.001.4.156.786.438 1.072.29.283.678.444 1.084.45h3.228z" fill="#666"/><path d="M11.89 7.91A2.91 2.91 0 0 1 9.116 5V.5H1.44a.805.805 0 0 0-.794.794v15.35a.77.77 0 0 0 .444.71.8.8 0 0 0 .35.085.76.76 0 0 0 .487-.17l1.693-1.313a.22.22 0 0 1 .16 0c.065-.003.13.02.18.064l1.46 1.27a.773.773 0 0 0 1.059 0l1.429-1.238a.275.275 0 0 1 .35 0l1.418 1.238a.773.773 0 0 0 1.059 0l1.46-1.27a.26.26 0 0 1 .17-.064.3.3 0 0 1 .17 0l1.693 1.313a.794.794 0 0 0 1.239-.624V7.91z" fill="currentColor"/></symbol>
+
+        <symbol id="icon-plus" class="is-icon-flex" style="fill:currentColor;width:21px;height:21px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"/></symbol>
+
+        <symbol id="loading" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="white" d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z" transform="matrix(0 0 0 0 12 12)"><animateTransform id="svgSpinnersPulseRings20" attributeName="transform" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="translate" values="12 12;0 0"/><animateTransform additive="sum" attributeName="transform" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="scale" values="0;1"/><animate attributeName="opacity" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" values="1;0"/></path><path fill="white" d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z" transform="matrix(0 0 0 0 12 12)"><animateTransform id="svgSpinnersPulseRings21" attributeName="transform" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="translate" values="12 12;0 0"/><animateTransform additive="sum" attributeName="transform" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="scale" values="0;1"/><animate attributeName="opacity" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" values="1;0"/></path></symbol>
+
+        <symbol id="loading-red" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="red" d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z" transform="matrix(0 0 0 0 12 12)"><animateTransform id="svgSpinnersPulseRings20" attributeName="transform" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="translate" values="12 12;0 0"/><animateTransform additive="sum" attributeName="transform" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="scale" values="0;1"/><animate attributeName="opacity" begin="0;svgSpinnersPulseRings21.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" values="1;0"/></path><path fill="red" d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,20a9,9,0,1,1,9-9A9,9,0,0,1,12,21Z" transform="matrix(0 0 0 0 12 12)"><animateTransform id="svgSpinnersPulseRings21" attributeName="transform" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="translate" values="12 12;0 0"/><animateTransform additive="sum" attributeName="transform" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" type="scale" values="0;1"/><animate attributeName="opacity" begin="svgSpinnersPulseRings20.begin+0.6s" calcMode="spline" dur="1.2s" keySplines=".52,.6,.25,.99" values="1;0"/></path></symbol>
+
+        <symbol id="icon-perfil" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 .357a4.25 4.25 0 1 0 0 8.5 4.25 4.25 0 0 0 0-8.5m0 9.829c-2.28 0-3.981.498-5.245 1.252a6.7 6.7 0 0 0-2.515 2.634c-.44.833-.296 1.701.204 2.33.48.6 1.254.956 2.082.956h10.949c.827 0 1.602-.355 2.081-.957.5-.628.644-1.496.205-2.328a6.7 6.7 0 0 0-2.516-2.636c-1.263-.753-2.965-1.251-5.245-1.251" fill="currentColor"/></symbol>
+
+        <symbol id="icon-wallet" viewBox="0 0 31 31" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.715 30.439c8.215 0 14.875-6.66 14.875-14.875S23.93.688 15.715.688.84 7.348.84 15.563 7.5 30.44 15.715 30.44" fill="#069536"/><path fill-rule="evenodd" clip-rule="evenodd" d="M9.56 12.23a4.873 4.873 0 0 1 4.872-4.874h5.9a1.539 1.539 0 1 1 0 3.078h-5.9a1.795 1.795 0 0 0 0 3.59h2.565a4.873 4.873 0 1 1 0 9.746h-5.899a1.539 1.539 0 1 1 0-3.077h5.9a1.795 1.795 0 1 0 0-3.59h-2.566a4.873 4.873 0 0 1-4.872-4.874" fill="#fff"/><path fill-rule="evenodd" clip-rule="evenodd" d="M15.715 5.305c.85 0 1.539.689 1.539 1.538V7.87a1.539 1.539 0 0 1-3.078 0V6.843c0-.85.69-1.538 1.54-1.538m-.001 16.414c.85 0 1.539.689 1.539 1.538v1.026a1.539 1.539 0 0 1-3.078 0v-1.026c0-.85.69-1.538 1.54-1.538" fill="#fff"/></symbol>
+
+        <symbol id="icon-bank" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.84 15.798V26.57a4.104 4.104 0 0 0 4.104 4.103h21.543a4.104 4.104 0 0 0 4.103-4.103V15.798zm6.156 8.207a1.539 1.539 0 1 1 0-3.078h5.129a1.54 1.54 0 0 1 0 3.078zm16.413 0a1.539 1.539 0 1 1 0-3.078h1.026a1.54 1.54 0 0 1 0 3.078zM2.84 12.72h29.75V9.13a4.104 4.104 0 0 0-4.103-4.104H6.944A4.103 4.103 0 0 0 2.84 9.13z" fill="#FC0"/></symbol>
+
+        <symbol id="icon-hubs" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M128 96V80c0-44.2 86-80 192-80s192 35.8 192 80v16c0 30.6-41.3 57.2-102 70.7-2.4-2.8-4.9-5.5-7.4-8-15.5-15.3-35.5-26.9-56.4-35.5-41.9-17.5-96.5-27.1-154.2-27.1-21.9 0-43.3 1.4-63.8 4.1-.2-1.3-.2-2.7-.2-4.1zm304 257v-46.2c15.1-3.9 29.3-8.5 42.2-13.9 13.2-5.5 26.1-12.2 37.8-20.3V288c0 26.8-31.5 50.5-80 65m0-96v-33c0-4.5-.4-8.8-1-13 15.5-3.9 30-8.6 43.2-14.2s26.1-12.2 37.8-20.3v15.4c0 26.8-31.5 50.5-80 65zM0 240v-16c0-44.2 86-80 192-80s192 35.8 192 80v16c0 44.2-86 80-192 80S0 284.2 0 240m384 96c0 44.2-86 80-192 80S0 380.2 0 336v-15.4c11.6 8.1 24.5 14.7 37.8 20.3C79.7 358.4 134.3 368 192 368s112.3-9.7 154.2-27.1c13.2-5.5 26.1-12.2 37.8-20.3zm0 80.6V432c0 44.2-86 80-192 80S0 476.2 0 432v-15.4c11.6 8.1 24.5 14.7 37.8 20.3C79.7 454.4 134.3 464 192 464s112.3-9.7 154.2-27.1c13.2-5.5 26.1-12.2 37.8-20.3" fill="#ffeb3b"/></symbol>
+
+        <symbol id="icon-job" viewBox="0 0 21 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.471 7.497 18.704 5.73a1.25 1.25 0 0 0-.884-.366h-1.983V2.238c0-1.035-.84-1.875-1.875-1.875h-6.25c-1.035 0-1.875.84-1.875 1.875v3.125H3.855c-.332 0-.65.132-.884.366L1.203 7.497a1.25 1.25 0 0 0-.366.884v3.232h5v-.625c0-.345.28-.625.625-.625h1.25c.346 0 .625.28.625.625v.625h5v-.625c0-.345.28-.625.625-.625h1.25c.346 0 .625.28.625.625v.625h5V8.381c0-.331-.131-.65-.366-.884m-7.134-2.134h-5v-2.5h5zm2.5 8.125c0 .346-.28.625-.625.625h-1.25a.625.625 0 0 1-.625-.625v-.625h-5v.625c0 .346-.28.625-.625.625h-1.25a.625.625 0 0 1-.625-.625v-.625h-5v3.75c0 .69.56 1.25 1.25 1.25h17.5c.69 0 1.25-.56 1.25-1.25v-3.75h-5z" fill="#FFB906"/></symbol>
+
+        <symbol id="icon-clock" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)" stroke="#C4C4C4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.111 11.545a5 5 0 1 0 0-10 5 5 0 0 0 0 10"/><path d="M6.111 3.545v3l2 1"/></g><defs><clipPath id="a"><path fill="#fff" d="M.111.545h12v12h-12z"/></clipPath></defs></symbol>
+
+        <symbol id="icon-notifications" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.567 11.496a.8.8 0 0 1-.479.16H7.135a.8.8 0 0 1-.478-.16L.909 7.251a.5.5 0 0 0-.797.402v7.2a2.92 2.92 0 0 0 2.921 2.923H14.19a2.92 2.92 0 0 0 2.922-2.922V7.653a.5.5 0 0 0-.797-.402z" fill="#0E69E2"/><path d="m.803 5.195 6.465 4.77a.5.5 0 0 0 .297.097H9.67a.5.5 0 0 0 .297-.098l6.455-4.769c.068-.053.079-.18.003-.222L8.994.871a.82.82 0 0 0-.765 0L.79 5.011c-.065.035-.05.147.014.184" fill="#0E69E2"/></symbol>
+
+        <symbol id="icon-stats" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M19.11 7.65a.517.517 0 0 0 .515-.515V5.417a.517.517 0 0 0-.515-.516h-.86V2.838A2.063 2.063 0 0 0 16.188.776H2.438A2.063 2.063 0 0 0 .375 2.838v17.875c0 1.14.924 2.063 2.063 2.063h13.75a2.063 2.063 0 0 0 2.062-2.063v-2.062h.86a.517.517 0 0 0 .515-.516v-1.719a.517.517 0 0 0-.515-.515h-.86v-2.75h.86a.517.517 0 0 0 .515-.516v-1.719a.517.517 0 0 0-.515-.515h-.86V7.65zM9.313 6.277a2.753 2.753 0 0 1 2.75 2.75 2.753 2.753 0 0 1-2.75 2.75 2.753 2.753 0 0 1-2.75-2.75 2.753 2.753 0 0 1 2.75-2.75m4.812 10.175c0 .455-.43.825-.962.825h-7.7c-.533 0-.963-.37-.963-.825v-.825c0-1.367 1.294-2.475 2.888-2.475h.215a4.43 4.43 0 0 0 3.42 0h.215c1.594 0 2.887 1.108 2.887 2.475z" fill="#F37"/></symbol>
+
+        <symbol id="icon-server" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.402.813 4.042 3.57l-3.044.444a.667.667 0 0 0-.369 1.137l2.202 2.146-.52 3.031a.666.666 0 0 0 .966.702L6 9.6l2.723 1.431a.667.667 0 0 0 .967-.702l-.521-3.031 2.202-2.146a.667.667 0 0 0-.369-1.137L7.958 3.57 6.598.813a.667.667 0 0 0-1.196 0" fill="#4A4A4A"/></symbol>
+
+        <symbol id="icon-logout" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 1a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h7.5a.5.5 0 0 0 0-1H3V2h7.5a.5.5 0 0 0 0-1zm9.604 3.896a.5.5 0 0 0-.708.708L13.293 7H6.5a.5.5 0 0 0 0 1h6.793l-1.397 1.396a.5.5 0 0 0 .708.708l2.25-2.25a.5.5 0 0 0 0-.708z" fill="#fff"/></symbol>
+
+        <symbol id="icon-support" viewBox="0 0 20 23" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10.018.605C4.86.605.643 4.746.643 9.902v3.204a3.87 3.87 0 0 0 3.906 3.906c.469 0 .781-.313.781-.782V9.98c0-.468-.312-.78-.781-.78a4.02 4.02 0 0 0-2.344.78v-.156c0-4.219 3.516-7.656 7.813-7.656s7.812 3.437 7.812 7.734v.078a4 4 0 0 0-2.344-.78c-.468 0-.78.312-.78.78v6.25c0 .47.312.782.78.782.547 0 1.094-.157 1.563-.313-.781 1.64-2.188 2.89-3.906 3.594v-.156c0-.469-.313-.782-.782-.782h-2.343c-.47 0-.782.313-.782.782v1.562c0 .469.313.781.782.781 5.156 0 9.375-4.062 9.375-9.062V9.902c0-5.156-4.22-9.297-9.375-9.297" fill="#fff"/></symbol>
+
+      </defs>
+    </svg>
+
+  </div>
+</body>
+
+<script src="js/lang.js"></script>
+<script src="js/vue.js"></script>
+<script src="js/vue-i18n.js"></script>
+<script src="js/colorize.js"></script>
+<script src="./renderer.js"></script>
+
+</html>
